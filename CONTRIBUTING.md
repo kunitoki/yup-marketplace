@@ -1,0 +1,90 @@
+# Contributing to the YUP Marketplace
+
+Everything here changes through pull requests. Most of them are written by
+`yup publish` and merged by a bot. This page is what the bot and the maintainers
+go by.
+
+The file formats are in the
+[registry and index specification](https://github.com/kunitoki/yup-cli/blob/main/docs/design/registry-and-index.md).
+
+## What a module needs
+
+- The layout of a YUP module: a folder named as the module, a master header with
+  a `BEGIN_YUP_MODULE_DECLARATION` block, sources included with relative paths.
+- A `yup.yaml` in that folder with a `module` section: summary, categories,
+  platforms, the range of YUP versions supported and its dependencies.
+- A semantic version, `MAJOR.MINOR.PATCH`, in the declaration.
+- An open source license: an SPDX expression in the declaration and a license
+  file in the folder.
+- Dependencies that are YUP modules or modules of this registry.
+- No precompiled binaries, no file over 5 MB, no symbolic links.
+
+`yup module check` tells what is missing.
+
+## Names
+
+- A vendor id is short, lowercase letters and digits: `acme`.
+- Every module of a vendor starts with its id and an underscore: `acme_knobs`.
+  The `vendor` of the declaration is the vendor id.
+- `yup`, and the names YUP itself provides, are reserved.
+- A vendor id is claimed by the first pull request that adds
+  `registry/vendors/<vendor>.yaml`, with the GitHub logins of its owners.
+- Names that could be taken for another project, an official module or a well
+  known library are refused. Prefix a wrapper with your vendor id, as every
+  module is: `acme_libsamplerate`.
+
+## Where the sources live
+
+- **In your repository.** The version points to a commit of it and to the folder
+  of the module. This is the default.
+- **In this repository**, under `hosted/<name>/`, with `yup publish --hosted`.
+  For small modules that do not need a repository of their own.
+
+A module can be published either way, and change between versions.
+
+## Who merges what
+
+| Change | Needs |
+| --- | --- |
+| A new version, a metadata edit or a yank, by an owner of the vendor or a maintainer of the module | Passing checks. Merged automatically. |
+| A new vendor, or a change of its owners | Approval of a registry maintainer. |
+| A new module | Approval of a registry maintainer. |
+| Anything by someone else, or outside `registry/` and `hosted/` | Approval of a registry maintainer. |
+
+For a new module a maintainer checks that the name is fair, that the module is
+what it says, and that it has no place in an existing one. It is not a code
+review: the quality of a module is its author's.
+
+## Published versions do not change
+
+A version file is never edited nor removed, so that every `yup.lock` keeps
+resolving. To fix a version, publish a new one.
+
+To take a version out of new resolutions, yank it:
+
+```sh
+yup yank acme_knobs@0.4.1 --reason "Crashes on Windows, use 0.4.2"
+```
+
+Projects that already locked it keep building and get a warning.
+
+## Checks
+
+Every pull request is validated and then built: a console project is created
+with the CLI, the module added, and the project configured and built on each
+platform the version lists, with the oldest and the newest YUP release it
+supports. The tests of the module run when it has them.
+
+The platforms a version built on are shown on the website. When YUP has a new
+release, the latest version of every module is built against it again.
+
+## Removal
+
+Maintainers remove an entry only for legal reasons, malware, or a name that
+breaks the rules above. Abandoned modules stay, marked as deprecated when their
+owners or the maintainers say so.
+
+## Conduct
+
+The [code of conduct of YUP](https://github.com/kunitoki/yup/blob/main/.github/CODE_OF_CONDUCT.md)
+applies here.
