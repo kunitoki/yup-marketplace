@@ -17,9 +17,12 @@ The file formats are in the
 - An open source license: an SPDX expression in the declaration and a license
   file in the folder.
 - Dependencies that are YUP modules or modules of this registry.
-- No precompiled binaries, no file over 5 MB, no symbolic links.
+- No precompiled binaries, no file over 5 MB, no symbolic links, and no `;`, `[`,
+  `]` or `\` in a file name.
 
-`yup module check` tells what is missing.
+`yup module check` tells what is missing in a module, and
+`yup registry validate --base origin/main` what is wrong in a change of this
+repository.
 
 ## Names
 
