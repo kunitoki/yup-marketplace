@@ -77,9 +77,10 @@ What the workflows rely on, set once by an admin:
 - **Actions.** Workflow permissions: read only, and not allowed to create or
   approve pull requests. Approval required to run the workflows of every
   external contributor, since `Validate` builds the code of a pull request.
-- **Maintainers** are the code owners of `.github/CODEOWNERS`. With the ruleset,
-  nobody approves their own pull request: the registry needs two of them, or a
-  bypass for its admin.
+- **Maintainers** are the code owners of `.github/CODEOWNERS`. Nobody approves
+  their own pull request, so the ruleset lets the admins of the repository
+  bypass it: with one maintainer, a change of the maintainer is the approval.
+  Take the bypass out of `main.json` once there are two.
 
 The website is in `website/`: a Vite project that reads the index next to it.
 `just dev` serves it with sample modules while the registry is empty, and

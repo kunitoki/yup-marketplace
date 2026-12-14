@@ -88,8 +88,18 @@ test("markdown is escaped before it becomes markup", () => {
     assert.doesNotMatch(html, /<script|href="javascript/);
 });
 
+test("a module with an icon shows it over its letters, and one without shows the letters", () => {
+    const catalog = renderCatalog([{ ...modules[0], icon: "assets/acme_knobs/icon.png" }, modules[1]], { sort: "recent" });
+    assert.match(catalog, /<span class="monogram" aria-hidden="true">kn<img src="index\/v1\/assets\/acme_knobs\/icon\.png" alt="" loading="lazy" data-optional \/><\/span>/);
+    assert.match(catalog, /<span class="monogram" aria-hidden="true">co<\/span>/);
+});
+
 test("a vendor page lists what is published under its prefix, and a missing page tells what is missing", () => {
-    assert.match(renderVendor("acme", modules), /2 modules published/);
+    assert.match(renderVendor("acme", modules), /acme publishes 2 modules/);
+    assert.match(renderVendor("acme", modules, { id: "acme", name: "Acme <Audio>", url: "https://acme.example/" }), /Acme &lt;Audio&gt; publishes 2 modules/);
+    assert.match(renderVendor("acme", modules, { name: "Acme", url: "https://acme.example/" }), /<dt>website<\/dt><dd><a href="https:\/\/acme\.example\/"[^>]*>acme\.example<\/a>/);
+    assert.doesNotMatch(renderVendor("acme", modules, { name: "Acme", url: "javascript:alert(1)" }), /website|javascript/);
+    assert.match(renderVendor("acme", modules), /<dt>last published<\/dt><dd>2026-12-13<\/dd>/);
     assert.deepEqual(names(renderVendor("acme", modules)), ["acme_knobs", "acme_core"]);
     assert.match(renderVendor("nobody", modules), /Nothing is published under the prefix/);
     assert.match(renderMissing("no module named <x>"), /no module named &lt;x&gt;/);

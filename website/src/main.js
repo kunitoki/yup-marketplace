@@ -22,6 +22,13 @@ async function readModules() {
     return modules;
 }
 
+// An image the registry names and does not have leaves no hole in the page. Errors of images do
+// not bubble, so they are caught on their way down.
+view.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.hasAttribute("data-optional"))
+        event.target.remove();
+}, true);
+
 // Copies the commands of the block a button belongs to, without their prompts and comments.
 view.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
@@ -79,19 +86,22 @@ async function show() {
             view.innerHTML = renderModule(module, { readme, selected: version, known: all.map((other) => other.name) });
             title = module.name;
 
-            // An image the registry names and does not have leaves no hole in the page
-            for (const image of view.querySelectorAll("img[data-optional]"))
-                image.addEventListener("error", () => image.remove());
         } else if (page === "vendor" && name) {
-            view.innerHTML = renderVendor(name, await readModules());
-            title = name;
+            // The list of modules has the id of a vendor: its name and website are in any of its modules
+            const all = await readModules();
+            const first = all.find((module) => module.vendor === name);
+            const vendor = first ? await readJson(`modules/${encodeURIComponent(first.name)}.json`).then((module) => module.vendor, () => null) : null;
+
+            view.innerHTML = renderVendor(name, all, vendor);
+            title = vendor?.name ?? name;
         } else if (page === "" || (page === "category" && name)) {
             showHome(await readModules(), page === "category" ? name : "");
             title = page === "category" ? name : title;
         } else {
             view.innerHTML = renderMissing("nothing lives here");
         }
-    } catch {
+    } catch (error) {
+        console.error(error);
         view.innerHTML = renderMissing(page === "module" ? `no module named ${name}` : "the index can't be read");
     }
 

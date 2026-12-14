@@ -139,14 +139,16 @@ export function countCategories(modules) {
     return order.filter((category) => counts.has(category)).map((category) => [category, counts.get(category)]);
 }
 
-// A module has no picture in the catalog: it is told apart by two letters of its own name, set like the titles.
-const monogram = (name) => `<span class="monogram" aria-hidden="true">${esc((name.split("_").slice(1).join("") || name).slice(0, 2))}</span>`;
+// A module is told apart by its icon, or by two letters of its own name when it has none. The
+// letters are always there, under the icon: one that does not load leaves them.
+const monogram = (module) => `<span class="monogram" aria-hidden="true">${esc((module.name.split("_").slice(1).join("") || module.name).slice(0, 2))}${
+    module.icon ? `<img src="${esc(INDEX + module.icon)}" alt="" loading="lazy" data-optional />` : ""}</span>`;
 
 const platformList = (module) => (module.platforms ?? []).map((platform) => PLATFORMS[platform] ?? platform).join(" ");
 
 const renderTile = (module) => `<li>
     <a class="tile" href="${moduleUrl(module.name)}">
-        ${monogram(module.name)}
+        ${monogram(module)}
         <span class="tile-text">
             <span class="tile-name">${esc(module.name)}<small>${esc(module.latest)}</small></span>
             <span class="tile-summary">${esc(module.summary)}</span>
@@ -305,13 +307,35 @@ export function renderModule(module, { readme = "", selected = "", known = [] } 
         </div>`;
 }
 
-export function renderVendor(id, modules) {
+/** The modules of a vendor. `vendor` is what one of its modules tells about it: its name and its website. */
+export function renderVendor(id, modules, vendor = null) {
     const owned = modules.filter((module) => module.vendor === id);
+    const platforms = [...new Set(owned.flatMap((module) => module.platforms ?? []))];
+    const licenses = [...new Set(owned.map((module) => module.license).filter(Boolean))];
+    const updated = owned.map((module) => String(module.updated ?? "")).sort().pop();
+
+    if (owned.length === 0) {
+        return `<p class="crumbs"><a href="#/">modules</a></p>
+            <h1 class="title name">${breakable(id)}</h1>
+            <p class="lead">Nothing is published under the prefix <code>${esc(id)}_</code>.</p>`;
+    }
 
     return `<p class="crumbs"><a href="#/">modules</a></p>
         <h1 class="title name">${breakable(id)}</h1>
-        <p class="lead">${owned.length ? `${plural(owned.length, "module")} published under the prefix <code>${esc(id)}_</code>.` : `Nothing is published under the prefix <code>${esc(id)}_</code>.`}</p>
-        ${owned.length ? `<section class="part wide">${label(0, "modules")}${renderTiles(owned)}</section>` : ""}`;
+        <p class="lead">${esc(vendor?.name ?? id)} publishes ${plural(owned.length, "module")} under the prefix <code>${esc(id)}_</code>.</p>
+
+        <section class="part">
+            ${label(0, "vendor")}
+            <dl class="rows">
+                <dt>name</dt><dd>${esc(vendor?.name ?? id)}</dd>
+                ${isWebLink(vendor?.url) ? `<dt>website</dt><dd>${link(vendor.url, String(vendor.url).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</dd>` : ""}
+                <dt>platforms</dt><dd>${esc(platforms.map((platform) => PLATFORMS[platform] ?? platform).join(" "))}</dd>
+                <dt>licenses</dt><dd>${esc(licenses.join(", "))}</dd>
+                ${updated ? `<dt>last published</dt><dd>${esc(updated)}</dd>` : ""}
+            </dl>
+        </section>
+
+        <section class="part wide">${label(1, "modules", plural(owned.length, "module"))}${renderTiles(owned)}</section>`;
 }
 
 // ----------------------------------------------------------------- publish
