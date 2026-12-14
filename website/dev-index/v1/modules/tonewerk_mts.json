@@ -1,0 +1,65 @@
+{
+  "index": 1,
+  "name": "tonewerk_mts",
+  "vendor": {
+    "id": "tonewerk",
+    "name": "Tonewerk",
+    "url": "https://tonewerk.example"
+  },
+  "summary": "MIDI tuning standard and scala files for microtonal instruments",
+  "categories": [
+    "midi"
+  ],
+  "keywords": [
+    "tuning",
+    "scala",
+    "microtonal"
+  ],
+  "latest": "1.0.0",
+  "links": {
+    "repository": "https://github.com/tonewerk/tonewerk-mts",
+    "homepage": "https://tonewerk.example"
+  },
+  "maintainers": [
+    "octocat"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "published": "2026-12-13",
+      "source": {
+        "git": "https://github.com/tonewerk/tonewerk-mts.git",
+        "commit": "0388395000000000000000000000000000000000",
+        "subdir": "tonewerk_mts"
+      },
+      "treeHash": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+      "license": "Apache-2.0",
+      "yup": ">=2.0, <4",
+      "dependencies": {
+        "yup_audio_basics": null
+      },
+      "platforms": {
+        "declared": [
+          "mac",
+          "windows",
+          "linux",
+          "ios"
+        ],
+        "verified": {
+          "mac": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "windows": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "linux": [
+            "2.0.0",
+            "2.0.1"
+          ]
+        }
+      }
+    }
+  ]
+}

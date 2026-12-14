@@ -1,0 +1,100 @@
+{
+  "index": 1,
+  "name": "northlight_plate",
+  "vendor": {
+    "id": "northlight",
+    "name": "Northlight Labs",
+    "url": "https://northlight.example"
+  },
+  "summary": "A dense plate reverb with a modulated tank and true stereo decay",
+  "categories": [
+    "dsp"
+  ],
+  "keywords": [
+    "reverb",
+    "plate",
+    "space"
+  ],
+  "latest": "2.1.0",
+  "links": {
+    "repository": "https://github.com/northlight/northlight-plate",
+    "homepage": "https://northlight.example"
+  },
+  "maintainers": [
+    "octocat"
+  ],
+  "versions": [
+    {
+      "version": "2.1.0",
+      "published": "2026-12-13",
+      "source": {
+        "git": "https://github.com/northlight/northlight-plate.git",
+        "commit": "0388395000000000000000000000000000000000",
+        "subdir": "northlight_plate"
+      },
+      "treeHash": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+      "license": "BSD-3-Clause",
+      "yup": ">=2.0, <4",
+      "dependencies": {
+        "yup_dsp": null,
+        "yup_audio_basics": null
+      },
+      "platforms": {
+        "declared": [
+          "mac",
+          "windows",
+          "linux",
+          "wasm"
+        ],
+        "verified": {
+          "mac": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "windows": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "linux": [
+            "2.0.0",
+            "2.0.1"
+          ]
+        }
+      }
+    },
+    {
+      "version": "2.0.0",
+      "published": "2026-10-12",
+      "source": {
+        "git": "https://github.com/northlight/northlight-plate.git",
+        "commit": "04b5a1c000000000000000000000000000000000",
+        "subdir": "northlight_plate"
+      },
+      "treeHash": "sha256-2222222222222222222222222222222222222222222222222222222222222222",
+      "license": "BSD-3-Clause",
+      "yup": ">=2.0, <3",
+      "dependencies": {
+        "yup_dsp": null,
+        "yup_audio_basics": null
+      },
+      "platforms": {
+        "declared": [
+          "mac",
+          "windows",
+          "linux",
+          "wasm"
+        ],
+        "verified": {
+          "mac": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "windows": [
+            "2.0.0",
+            "2.0.1"
+          ]
+        }
+      }
+    }
+  ]
+}

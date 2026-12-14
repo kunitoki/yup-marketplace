@@ -1,0 +1,65 @@
+{
+  "index": 1,
+  "name": "tonewerk_shaderkit",
+  "vendor": {
+    "id": "tonewerk",
+    "name": "Tonewerk",
+    "url": "https://tonewerk.example"
+  },
+  "summary": "Compiles GLSL snippets into a shader bundle when the project is built",
+  "categories": [
+    "graphics"
+  ],
+  "keywords": [
+    "shader",
+    "glsl",
+    "build"
+  ],
+  "latest": "0.2.0",
+  "links": {
+    "repository": "https://github.com/tonewerk/tonewerk-shaderkit",
+    "homepage": "https://tonewerk.example"
+  },
+  "maintainers": [
+    "octocat"
+  ],
+  "versions": [
+    {
+      "version": "0.2.0",
+      "published": "2026-12-13",
+      "source": {
+        "git": "https://github.com/tonewerk/tonewerk-shaderkit.git",
+        "commit": "0388395000000000000000000000000000000000",
+        "subdir": "tonewerk_shaderkit"
+      },
+      "treeHash": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+      "license": "MIT",
+      "yup": ">=2.0, <4",
+      "dependencies": {
+        "yup_graphics": null
+      },
+      "platforms": {
+        "declared": [
+          "mac",
+          "windows",
+          "linux"
+        ],
+        "verified": {
+          "mac": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "windows": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "linux": [
+            "2.0.0",
+            "2.0.1"
+          ]
+        }
+      },
+      "cmake": "cmake/tonewerk_shaderkit.cmake"
+    }
+  ]
+}

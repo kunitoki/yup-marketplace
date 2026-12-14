@@ -1,0 +1,945 @@
+/* The marketplace is a page of yup.audio in another place: one black field, YUP blue as the only
+   signal color, a huge outlined lowercase title, then plain monospace text on hairlines. */
+
+:root {
+    --blue: #005aff;
+    --pale: #9cc2ff;
+    --ink: #d8dde0;
+    --outline: #59606a;
+    --hairline: #22262c;
+    --stroke: 1px;
+    --sans: "Geist Variable", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+    --edge-x: 5vw;
+    --edge-y: 4.5vh;
+    --logo: 56px;
+    --brand-x: calc(var(--edge-x) + var(--logo) * 0.86 + 8px);
+    color-scheme: dark;
+}
+
+/* A 1px outline is a single aliased pixel on standard density screens: thicken it there. */
+@media (max-resolution: 1.5dppx) {
+    :root {
+        --stroke: 1.5px;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    background: #000;
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    color: var(--ink);
+    font: 400 14px/1.65 var(--mono);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: rgb(0 90 255 / 0.45);
+}
+
+a {
+    color: var(--pale);
+    text-decoration: none;
+    border-bottom: 1px solid rgb(156 194 255 / 0.3);
+    transition: border-color 0.2s ease;
+}
+
+a:hover {
+    border-bottom-color: var(--pale);
+}
+
+code {
+    font: inherit;
+    color: #fff;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 1px solid var(--pale);
+    outline-offset: 4px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- corners */
+
+.corner {
+    position: absolute;
+    z-index: 2;
+    border: 0;
+    color: var(--ink);
+    font: 500 11px/1.3 var(--sans);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    transition: opacity 0.4s ease;
+}
+
+/* The logo stands at the edge, beside the name and the line under it, which step right to make room. */
+.top-left {
+    left: var(--brand-x);
+    top: var(--edge-y);
+}
+
+.top-left .logo {
+    position: absolute;
+    left: calc(var(--edge-x) - var(--brand-x) - var(--logo) * 0.07);
+    top: calc(2.5px - var(--logo) * 0.1875);
+    width: var(--logo);
+    height: var(--logo);
+}
+
+.top-right {
+    right: var(--edge-x);
+    top: var(--edge-y);
+    opacity: 0.55;
+}
+
+.bottom-left {
+    left: var(--edge-x);
+    bottom: var(--edge-y);
+    opacity: 0.55;
+}
+
+.top-right:hover,
+.bottom-left:hover,
+.corner:focus-visible {
+    opacity: 1;
+}
+
+/* ------------------------------------------------------------------- nav */
+
+.nav {
+    position: absolute;
+    z-index: 2;
+    left: var(--brand-x);
+    top: calc(var(--edge-y) + 26px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 1.8em;
+    font: 500 11px/1.3 var(--sans);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.nav a {
+    color: var(--ink);
+    border: 0;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+    opacity: 1;
+}
+
+.nav a[aria-current="page"] {
+    color: var(--pale);
+}
+
+/* ----------------------------------------------------------------- sheet */
+
+.sheet {
+    min-height: 100vh;
+    padding: 17vh var(--edge-x) 18vh;
+}
+
+/* "marketplace" is a long word: it is set smaller than the titles of yup.audio so that it holds on one line. */
+.title {
+    margin-left: -0.04em;
+    color: transparent;
+    font: 900 min(12.2vw, 200px) / 0.86 var(--sans);
+    letter-spacing: -0.03em;
+    -webkit-text-stroke: var(--stroke) var(--outline);
+}
+
+/* The name of a module is an identifier: it is set in the outline too, at a size its underscores can break at. */
+.title.name {
+    font-size: min(10.5vw, 132px);
+    line-height: 0.92;
+    overflow-wrap: anywhere;
+}
+
+.lead {
+    max-width: 62ch;
+    margin-top: 5vh;
+}
+
+.part {
+    max-width: 1000px;
+    margin-top: 8vh;
+}
+
+.part.wide {
+    max-width: none;
+}
+
+.label {
+    display: flex;
+    align-items: baseline;
+    gap: 1.4em;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--pale);
+    font: 500 11px/1.3 var(--sans);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.label span {
+    color: var(--ink);
+    opacity: 0.45;
+}
+
+.label .blurb {
+    margin-left: auto;
+    font: 12px/1.4 var(--mono);
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: right;
+}
+
+.part > p,
+.part li,
+.part dd {
+    max-width: 70ch;
+}
+
+.part > p + p,
+.part > p + .code-block {
+    margin-top: 18px;
+}
+
+.muted {
+    opacity: 0.55;
+}
+
+.note {
+    max-width: 70ch;
+    margin-top: 18px;
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+/* What has to be read before a module is used: yanked, deprecated, or CMake code that runs on configure. */
+.warning {
+    max-width: 70ch;
+    margin-top: 22px;
+    padding-left: 18px;
+    border-left: 1px solid var(--pale);
+    color: var(--pale);
+    font-size: 13px;
+}
+
+/* Definition rows: a term and its value on a hairline. */
+.rows {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    border-top: 1px solid var(--hairline);
+}
+
+.rows dt,
+.rows dd {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.rows dt {
+    color: #fff;
+}
+
+.part .rows dd {
+    max-width: none;
+}
+
+/* Under a label the rows start on the line of the label. */
+.label + .rows {
+    margin-top: -28px;
+    border-top: 0;
+}
+
+.rows dd span + span::before {
+    content: "  ";
+    white-space: pre;
+}
+
+/* ------------------------------------------------------------------ code */
+
+.code-block {
+    max-width: 1000px;
+    margin-top: 5vh;
+    border-left: 1px solid var(--blue);
+}
+
+.part .code-block {
+    margin-top: 22px;
+}
+
+.code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 10px 18px;
+}
+
+.code-bar > span,
+.code-bar button {
+    color: var(--ink);
+    font: 500 10px/1.3 var(--sans);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+}
+
+.code-bar button:hover {
+    opacity: 1;
+}
+
+pre.code {
+    overflow-x: auto;
+    padding: 2px 0 4px 18px;
+    font: 13px/1.7 var(--mono);
+}
+
+pre.code .prompt {
+    color: var(--blue);
+    user-select: none;
+}
+
+pre.code .comment {
+    color: var(--outline);
+    font-style: italic;
+}
+
+/* ----------------------------------------------------------------- lists */
+
+.links {
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+}
+
+.links li {
+    max-width: none;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.links a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px 0;
+    border: 0;
+    color: #fff;
+}
+
+.links a span {
+    color: var(--ink);
+    font-size: 12px;
+    opacity: 0.55;
+}
+
+.links a:hover,
+.links a[aria-current="true"] {
+    color: var(--pale);
+}
+
+/* Under a label the list starts on the line of the label. */
+.label + .links {
+    margin-top: -28px;
+    border-top: 0;
+}
+
+/* --------------------------------------------------------------- modules */
+
+.filter {
+    display: block;
+    width: min(100%, 420px);
+    margin-top: 6vh;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--outline);
+    border-radius: 0;
+    outline: none;
+    background: none;
+    color: #fff;
+    font: inherit;
+}
+
+.filter:focus {
+    border-bottom-color: var(--pale);
+}
+
+.filter::placeholder {
+    color: var(--ink);
+    opacity: 0.4;
+}
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 36px 48px;
+    list-style: none;
+}
+
+.modules li {
+    max-width: none;
+}
+
+.module-name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.module-name a {
+    color: #fff;
+    border: 0;
+}
+
+.module-name a:hover {
+    color: var(--pale);
+}
+
+.module-name span {
+    font-size: 11px;
+    opacity: 0.55;
+}
+
+.modules p {
+    margin-top: 6px;
+    opacity: 0.7;
+}
+
+.modules p.muted {
+    font-size: 12px;
+    opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- module */
+
+/* A platform the registry built the version on has a lit square, one it only declares an empty one. */
+.platforms {
+    display: grid;
+    gap: 4px;
+    list-style: none;
+}
+
+.platforms li::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 12px;
+    border: 1px solid var(--outline);
+    transform: translateY(-1px);
+}
+
+.platforms li.built::before {
+    border-color: var(--blue);
+    background: var(--blue);
+    box-shadow: 0 0 8px rgb(0 90 255 / 0.9);
+}
+
+.platforms small {
+    margin-left: 12px;
+    font-size: 12px;
+    opacity: 0.5;
+}
+
+.cover {
+    display: block;
+    width: 100%;
+    max-width: 1000px;
+    max-height: 420px;
+    margin-top: 6vh;
+    object-fit: cover;
+    filter: saturate(0.75) brightness(0.9);
+    transition: filter 0.4s ease;
+}
+
+.cover:hover {
+    filter: none;
+}
+
+/* The README of a module: its own headings and lists, kept inside the voice of the page. */
+.readme h1,
+.readme h2,
+.readme h3 {
+    margin-top: 32px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.readme h1:first-child,
+.readme h2:first-child {
+    margin-top: 0;
+}
+
+.readme h3 {
+    color: var(--pale);
+    font-size: 12px;
+}
+
+.readme p,
+.readme ul,
+.readme ol,
+.readme pre {
+    max-width: 80ch;
+    margin-top: 14px;
+}
+
+.readme ul,
+.readme ol {
+    padding-left: 1.4em;
+}
+
+.readme li + li {
+    margin-top: 6px;
+}
+
+.readme pre {
+    overflow-x: auto;
+    padding-left: 18px;
+    border-left: 1px solid var(--hairline);
+    font-size: 13px;
+}
+
+/* --------------------------------------------------------------- missing */
+
+.crt {
+    margin-top: 5vh;
+    color: var(--pale);
+    font-size: clamp(14px, 1.6vw, 20px);
+    letter-spacing: 0.28em;
+    text-shadow: 0 0 2px #fff, 0 0 8px rgb(0 90 255 / 0.9), 0 0 22px rgb(0 90 255 / 0.6);
+}
+
+.crt span {
+    animation: blink 1s steps(1) infinite;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+    margin-top: 6vh;
+    font: 500 11px/1.3 var(--sans);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.actions a {
+    border: 0;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 72px;
+    padding: 0 var(--edge-x) calc(var(--edge-y) + 56px);
+    font-size: 12px;
+}
+
+.footer ul {
+    list-style: none;
+}
+
+.footer a {
+    color: var(--ink);
+    border: 0;
+    opacity: 0.55;
+}
+
+.footer a:hover {
+    opacity: 1;
+}
+
+.footer p {
+    flex-basis: 100%;
+    opacity: 0.35;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 760px) {
+    .title {
+        font-size: 14.4vw;
+    }
+
+    .title.name {
+        font-size: 13vw;
+    }
+
+    .sheet {
+        padding-top: 23vh;
+    }
+
+    .rows {
+        grid-template-columns: 1fr;
+    }
+
+    .rows dt {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .label .blurb {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crt span {
+        animation: none;
+    }
+}
+
+/* --------------------------------------------------------------- browser */
+
+/* The search field and the order share a line, the categories run under it like the nav of the page. */
+.browser {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+    margin-top: 6vh;
+}
+
+/* The first shelf follows the categories closely: they are its heading. */
+#catalog > .part:first-child {
+    margin-top: 6vh;
+}
+
+.browser .filter {
+    flex: 1 1 320px;
+    max-width: 520px;
+    margin-top: 0;
+    font-size: 15px;
+}
+
+.sort {
+    display: flex;
+    gap: 1.6em;
+    padding-bottom: 12px;
+}
+
+.sort button,
+.categories a,
+.crumbs a {
+    border: 0;
+    color: var(--ink);
+    font: 500 11px/1.3 var(--sans);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+}
+
+.sort button:hover,
+.sort button[aria-pressed="true"],
+.categories a:hover,
+.categories a[aria-current="true"],
+.crumbs a:hover {
+    opacity: 1;
+}
+
+.sort button[aria-pressed="true"],
+.categories a[aria-current="true"] {
+    color: var(--pale);
+}
+
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 2.2em;
+    margin-top: 26px;
+    list-style: none;
+}
+
+/* The count of a category sits beside it, small and unspaced, the way a footnote would. */
+.categories a span {
+    margin-left: 0.5em;
+    font: 10px/1 var(--mono);
+    letter-spacing: 0;
+    vertical-align: 0.5em;
+    opacity: 0.7;
+}
+
+.categories a[aria-current="true"] {
+    padding-bottom: 6px;
+    box-shadow: 0 1px 0 var(--blue);
+}
+
+/* ----------------------------------------------------------------- tiles */
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 0 48px;
+    list-style: none;
+}
+
+.tiles li {
+    max-width: none;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    gap: 18px;
+    height: 100%;
+    padding: 22px 0 24px;
+    border: 0;
+    color: var(--ink);
+}
+
+/* A blue rule draws itself along the hairline of the tile under the pointer. */
+.tile::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 1px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tile:hover::after,
+.tile:focus-visible::after {
+    transform: scaleX(1);
+}
+
+/* Two letters in a square stand for a module, set like the labels of the page. */
+.monogram {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: 3px;
+    padding-left: 0.14em;
+    border: 1px solid var(--outline);
+    color: var(--ink);
+    font: 500 11px/1 var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tile:hover .monogram {
+    border-color: var(--blue);
+    color: #fff;
+}
+
+.tile-text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tile-name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    color: #fff;
+    font-size: 15px;
+    transition: color 0.2s ease;
+}
+
+.tile:hover .tile-name {
+    color: var(--pale);
+}
+
+.tile-name small {
+    color: var(--ink);
+    font-size: 11px;
+    opacity: 0.55;
+}
+
+.tile-summary {
+    opacity: 0.7;
+}
+
+.tile-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    opacity: 0.45;
+}
+
+/* ------------------------------------------------------- the module page */
+
+.crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 0;
+    margin-bottom: 3vh;
+}
+
+.crumbs a + a::before {
+    content: "/";
+    margin: 0 1em;
+    opacity: 0.6;
+}
+
+/* What a module is on the left, what is needed to use it on the right, where it stays while the page scrolls. */
+.module {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    gap: 0 clamp(40px, 7vw, 120px);
+    align-items: start;
+    margin-top: 7vh;
+}
+
+.module-main > :first-child,
+.module-side > :first-child {
+    margin-top: 0;
+}
+
+.module-main .cover {
+    margin-top: 0;
+}
+
+/* What has to be known before installing stands between the summary and the two columns. */
+.lead + .warning {
+    margin-top: 5vh;
+}
+
+.module-side {
+    position: sticky;
+    top: 6vh;
+}
+
+.module-side .label {
+    margin: 44px 0 0;
+    padding-bottom: 12px;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.facts dt,
+.facts dd {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.facts dt {
+    padding-right: 24px;
+    opacity: 0.55;
+}
+
+.facts dd {
+    color: #fff;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.module-side .platforms {
+    gap: 0;
+}
+
+.module-side .platforms li,
+.needs li {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.module-side .platforms li::before {
+    transform: none;
+}
+
+.module-side .platforms small,
+.needs small {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.5;
+}
+
+.needs {
+    list-style: none;
+}
+
+.shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.shots img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    filter: saturate(0.75) brightness(0.9);
+    transition: filter 0.4s ease;
+}
+
+.shots img:hover {
+    filter: none;
+}
+
+@media (max-width: 900px) {
+    .module {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* On a phone the way to install comes before the description. */
+    .module-side {
+        position: static;
+        order: -1;
+        margin-bottom: 7vh;
+    }
+}

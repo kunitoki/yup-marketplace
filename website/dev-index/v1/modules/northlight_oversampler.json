@@ -1,0 +1,64 @@
+{
+  "index": 1,
+  "name": "northlight_oversampler",
+  "vendor": {
+    "id": "northlight",
+    "name": "Northlight Labs",
+    "url": "https://northlight.example"
+  },
+  "summary": "Polyphase oversampling with minimum and linear phase filters up to 16x",
+  "categories": [
+    "dsp"
+  ],
+  "keywords": [
+    "oversampling",
+    "aliasing",
+    "filter"
+  ],
+  "latest": "0.9.2",
+  "links": {
+    "repository": "https://github.com/northlight/northlight-oversampler",
+    "homepage": "https://northlight.example"
+  },
+  "maintainers": [
+    "octocat"
+  ],
+  "versions": [
+    {
+      "version": "0.9.2",
+      "published": "2026-12-13",
+      "source": {
+        "git": "https://github.com/northlight/northlight-oversampler.git",
+        "commit": "0388395000000000000000000000000000000000",
+        "subdir": "northlight_oversampler"
+      },
+      "treeHash": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+      "license": "BSD-3-Clause",
+      "yup": ">=2.0, <4",
+      "dependencies": {
+        "yup_dsp": null
+      },
+      "platforms": {
+        "declared": [
+          "mac",
+          "windows",
+          "linux"
+        ],
+        "verified": {
+          "mac": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "windows": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "linux": [
+            "2.0.0",
+            "2.0.1"
+          ]
+        }
+      }
+    }
+  ]
+}

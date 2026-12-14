@@ -14,9 +14,8 @@ from it, and that index is what `yup` reads.
 
 ## Status
 
-Not open for submissions yet. The formats, the rules and the workflows are
-written, see below. The workflows install the released `yup` tool, so they start
-working with its first release. The website comes after.
+Not open for submissions yet. The formats, the rules, the workflows and the
+website are in place, see below: the registry waits for its first module.
 
 ## Using a module
 
@@ -41,9 +40,10 @@ yup module check      # layout, declaration and manifest
 yup publish           # writes the registry entry and opens the pull request
 ```
 
-The pull request is checked and built on every platform the module supports.
-New versions of a module you own are merged automatically once the checks pass.
-A new module, or a new vendor, is reviewed by a maintainer first.
+The pull request is checked and built on every platform the module supports,
+then approved by a maintainer of the registry. Every version is read before it
+is merged, also those of a module that is already here. Once merged, a version
+cannot change.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rules: names, ownership, what is
 reviewed and how a version is yanked.
@@ -52,12 +52,38 @@ reviewed and how a version is yanked.
 
 | Workflow | Does |
 | --- | --- |
-| `Validate` | Checks the change with `yup registry validate`, then builds each new version on macOS, Windows and Linux, with the oldest and the newest release of YUP it supports. Read only, no secrets. |
-| `Merge` | Validates the change again from the default branch, and merges it when it needs no maintainer. It never runs anything of the pull request. |
+| `Validate` | Checks the change with `yup registry validate`, then builds each new version on macOS, Windows and Linux, with the oldest and the newest release of YUP it supports. Read only, no secrets. Its summary tells the maintainer what to read, with a link to what changed in the sources. |
 | `Deploy` | Builds the index from the default branch and publishes it on GitHub Pages. |
 
 The version of the tool they use is the one of `.yup-version`, verified by its
 build attestation.
+
+No workflow merges anything, and `Deploy` only publishes the default branch.
+
+### Settings of the repository
+
+What the workflows rely on, set once by an admin:
+
+- **Rules.** The ruleset of `.github/rulesets/main.json` protects the default
+  branch: a pull request, the check `Checks passed`, and the approval of a code
+  owner on the last push.
+
+  ```sh
+  gh api repos/kunitoki/yup-marketplace/rulesets --method POST --input .github/rulesets/main.json
+  ```
+
+- **Pages.** Source: GitHub Actions. The environment `github-pages` deploys from
+  the default branch only.
+- **Actions.** Workflow permissions: read only, and not allowed to create or
+  approve pull requests. Approval required to run the workflows of every
+  external contributor, since `Validate` builds the code of a pull request.
+- **Maintainers** are the code owners of `.github/CODEOWNERS`. With the ruleset,
+  nobody approves their own pull request: the registry needs two of them, or a
+  bypass for its admin.
+
+The website is in `website/`: a Vite project that reads the index next to it.
+`just dev` serves it with sample modules while the registry is empty, and
+`just site` builds it with the index into `build/site`, as `Deploy` does.
 
 The same checks run on a checkout, with [`just`](https://github.com/casey/just)
 and the `yup` tool installed:

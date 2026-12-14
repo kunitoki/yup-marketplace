@@ -1,8 +1,9 @@
 # Checks a pull request: the entries it changes, then a build of each new version on the desktop
 # platforms it supports, with the oldest and the newest release of YUP in its range.
 #
-# It runs with a read only token and no secret, since it builds the code of the modules. Its result
-# is a statement about quality. What decides a merge is the Merge workflow, which trusts nothing here.
+# It runs with a read only token and no secret, since it builds the code of the modules. Nothing is
+# merged by a workflow: the ruleset of the default branch asks for these checks and for the approval
+# of a maintainer on the last commit, and the summary of this run tells what there is to read.
 
 name: Validate
 
@@ -24,7 +25,7 @@ jobs:
     outputs:
       builds: ${{ steps.validate.outputs.builds }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -38,7 +39,26 @@ jobs:
         run: |
           yup registry validate . --base "$BASE" --author "$AUTHOR" --json > result.json || status=$?
           jq -r 'if .ok then "The change is valid." else .error.message, (.error.details.problems // [] | .[] | "::error::" + .) end' result.json
-          jq -r '.data.change.reasons // [] | .[] | "::notice::A maintainer has to approve: " + .' result.json
+
+          # What the maintainer who approves has to look at, with the sources of each new version
+          jq -r '
+            "## What to review",
+            "",
+            (.data.change.reasons // [] | map("- " + .) | join("\n")),
+            (.data.builds // [] | .[] |
+              "",
+              "### " + .module + " " + .version,
+              (if .hosted == true then
+                 "The sources are in `hosted/" + .module + "`, in this pull request."
+               elif .source == null then
+                 empty
+               elif (.source.git | startswith("https://github.com/")) and .previous.git == .source.git then
+                 "[What changed since " + .previous.version + "](" + (.source.git | sub("\\.git$"; "")) + "/compare/" + .previous.commit + "..." + .source.commit + ")"
+               elif (.source.git | startswith("https://github.com/")) then
+                 "[The sources at " + .source.commit[0:7] + "](" + (.source.git | sub("\\.git$"; "")) + "/tree/" + .source.commit + ")"
+               else
+                 "The sources are the commit `" + .source.commit + "` of " + .source.git
+               end))' result.json >> "$GITHUB_STEP_SUMMARY"
 
           # Each new version, on the platforms the runners have, with the releases of YUP it has to build with
           jq -c '[.data.builds // [] | .[] | . as $build | $build.platforms[] | select(. == "mac" or . == "windows" or . == "linux") as $platform | $build.yup[]
@@ -58,7 +78,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.validate.outputs.builds) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -73,7 +93,7 @@ jobs:
           libxrandr-dev libxrender-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev
           libglu1-mesa-dev libegl1-mesa-dev mesa-common-dev
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
 
@@ -83,3 +103,19 @@ jobs:
           VERSION: ${{ matrix.version }}
           FRAMEWORK: ${{ matrix.yup }}
         run: python tools/build_module.py "$MODULE" "$VERSION" --yup "$FRAMEWORK"
+
+  # The one check the ruleset of the default branch asks for: the builds have names that change
+  checks:
+    name: Checks passed
+    needs: [validate, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that everything passed
+        env:
+          VALIDATE: ${{ needs.validate.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          test "$VALIDATE" = "success" || { echo "::error::the change is not valid"; exit 1; }
+          case "$BUILD" in success | skipped) ;; *) echo "::error::a build failed"; exit 1 ;; esac

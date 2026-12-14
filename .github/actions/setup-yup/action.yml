@@ -31,7 +31,8 @@ runs:
           exit 1
         fi
 
-        gh attestation verify "$directory/$archive" --repo kunitoki/yup-cli
+        # The binary was built by the release workflow of the tool, and by nothing else of its repository
+        gh attestation verify "$directory/$archive" --repo kunitoki/yup-cli --signer-workflow kunitoki/yup-cli/.github/workflows/release.yml
 
         if [ "$RUNNER_OS" = "Windows" ]; then
           (cd "$directory" && 7z x -y "$archive" > /dev/null)

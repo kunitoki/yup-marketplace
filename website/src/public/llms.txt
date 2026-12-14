@@ -1,0 +1,26 @@
+# YUP Marketplace
+
+> Community modules for YUP, a C++ framework for graphics and audio. Modules are installed in a project with the `yup` command line tool.
+
+## Data
+
+- [modules.json](index/v1/modules.json): every module with its latest version, summary, categories, keywords, platforms and license
+- `index/v1/modules/<name>.json`: one module with all its versions, their sources, dependencies and supported YUP range
+- [yup.json](index/v1/yup.json): the releases of YUP and the modules each provides
+- [config.json](index/v1/config.json): the version of the index and the repository it is built from
+
+## Using a module
+
+- `yup search <words> --json` finds modules, `yup info <module> --json` describes one
+- `yup add <module>` adds it to the project of the working folder: it writes `yup.yaml`, pins `yup.lock` and fetches the sources
+- `yup update`, `yup remove <module>`, `yup outdated` and `yup why <module>` manage what is installed
+- Every command takes `--json` and has stable exit codes: `yup help --json` lists them
+
+## Publishing a module
+
+- `yup module new <vendor>_<name>` creates a module, `yup module check` tells when it is ready
+- `yup publish` opens the pull request that adds a version to this registry
+- Every pull request is checked, built and approved by a maintainer before it is merged: nothing is published by itself
+- A published version never changes: the index pins its commit and the hash of its files, and `yup` refuses sources that do not match
+- [Rules](https://github.com/kunitoki/yup-marketplace/blob/main/CONTRIBUTING.md): names, ownership, what is reviewed
+- [Formats](https://github.com/kunitoki/yup-cli/tree/main/docs/design): manifest, lock, registry and index

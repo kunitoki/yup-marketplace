@@ -1,0 +1,166 @@
+{
+  "index": 1,
+  "modules": [
+    {
+      "name": "acme_core",
+      "vendor": "acme",
+      "summary": "Shared helpers of the Acme modules",
+      "categories": [
+        "utilities"
+      ],
+      "keywords": [],
+      "latest": "1.0.1",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux",
+        "ios",
+        "android",
+        "wasm"
+      ],
+      "license": "ISC",
+      "updated": "2026-12-13"
+    },
+    {
+      "name": "acme_knobs",
+      "vendor": "acme",
+      "summary": "Rotary knobs and faders with skeuomorphic and flat looks",
+      "categories": [
+        "widgets"
+      ],
+      "keywords": [
+        "knob",
+        "fader",
+        "slider"
+      ],
+      "latest": "0.4.2",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux",
+        "ios",
+        "android",
+        "wasm"
+      ],
+      "license": "MIT",
+      "updated": "2026-12-13"
+    },
+    {
+      "name": "acme_meters",
+      "vendor": "acme",
+      "summary": "Peak, RMS and loudness meters that follow the EBU R128 scales",
+      "categories": [
+        "widgets",
+        "audio"
+      ],
+      "keywords": [
+        "meter",
+        "loudness",
+        "vu"
+      ],
+      "latest": "1.2.0",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux"
+      ],
+      "license": "MIT",
+      "updated": "2026-12-13",
+      "deprecated": "Use the meters of yup_audio_gui, which do the same since YUP 2.1"
+    },
+    {
+      "name": "northlight_oversampler",
+      "vendor": "northlight",
+      "summary": "Polyphase oversampling with minimum and linear phase filters up to 16x",
+      "categories": [
+        "dsp"
+      ],
+      "keywords": [
+        "oversampling",
+        "aliasing",
+        "filter"
+      ],
+      "latest": "0.9.2",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux"
+      ],
+      "license": "BSD-3-Clause",
+      "updated": "2026-12-13"
+    },
+    {
+      "name": "northlight_plate",
+      "vendor": "northlight",
+      "summary": "A dense plate reverb with a modulated tank and true stereo decay",
+      "categories": [
+        "dsp"
+      ],
+      "keywords": [
+        "reverb",
+        "plate",
+        "space"
+      ],
+      "latest": "2.1.0",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux",
+        "wasm"
+      ],
+      "license": "BSD-3-Clause",
+      "updated": "2026-12-13"
+    },
+    {
+      "name": "tonewerk_mts",
+      "vendor": "tonewerk",
+      "summary": "MIDI tuning standard and scala files for microtonal instruments",
+      "categories": [
+        "midi"
+      ],
+      "keywords": [
+        "tuning",
+        "scala",
+        "microtonal"
+      ],
+      "latest": "1.0.0",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux",
+        "ios"
+      ],
+      "license": "Apache-2.0",
+      "updated": "2026-12-13"
+    },
+    {
+      "name": "tonewerk_shaderkit",
+      "vendor": "tonewerk",
+      "summary": "Compiles GLSL snippets into a shader bundle when the project is built",
+      "categories": [
+        "graphics"
+      ],
+      "keywords": [
+        "shader",
+        "glsl",
+        "build"
+      ],
+      "latest": "0.2.0",
+      "yup": ">=2.0, <4",
+      "platforms": [
+        "mac",
+        "windows",
+        "linux"
+      ],
+      "license": "MIT",
+      "updated": "2026-12-13",
+      "cmake": true
+    }
+  ]
+}

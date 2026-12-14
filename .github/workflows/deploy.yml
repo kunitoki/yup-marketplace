@@ -1,5 +1,9 @@
-# Builds the index from the default branch and deploys it to GitHub Pages, where the yup tool and
-# the website read it. Build results are taken from the branch `builds` when there is one.
+# Builds the index from the default branch and deploys it with the website to GitHub Pages, where
+# the yup tool and the website read it. Build results are taken from the branch `builds` when there is one.
+#
+# The index is what every project trusts for the commit and the hash of a module, so it is only
+# ever built from the default branch, which changes through approved pull requests alone: started
+# by hand on another branch, this workflow does nothing. The actions it uses are pinned to a commit.
 
 name: Deploy
 
@@ -10,6 +14,7 @@ on:
     paths:
       - registry/**
       - hosted/**
+      - website/**
       - .yup-version
       - .github/workflows/deploy.yml
   workflow_dispatch:
@@ -24,10 +29,11 @@ concurrency:
 jobs:
   index:
     name: Build the index
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -50,13 +56,28 @@ jobs:
           --repository "https://github.com/$GITHUB_REPOSITORY"
           --website "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Build the website
+        working-directory: website
+        run: |
+          npm ci
+          npm test
+          npm run build
+          cp -R dist/. ../site/
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: site
 
   deploy:
     name: Deploy to GitHub Pages
     needs: index
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -66,5 +87,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         id: deployment

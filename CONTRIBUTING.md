@@ -1,7 +1,7 @@
 # Contributing to the YUP Marketplace
 
 Everything here changes through pull requests. Most of them are written by
-`yup publish` and merged by a bot. This page is what the bot and the maintainers
+`yup publish`, checked by a bot and approved by a maintainer. This page is what both
 go by.
 
 The file formats are in the
@@ -66,17 +66,32 @@ module, so the first version of a module that has it is read by a maintainer.
 
 ## Who merges what
 
-| Change | Needs |
-| --- | --- |
-| A new version, a metadata edit or a yank, by an owner of the vendor or a maintainer of the module | Passing checks. Merged automatically. |
-| A new vendor, or a change of its owners | Approval of a registry maintainer. |
-| A new module | Approval of a registry maintainer. |
-| The first version of a module with CMake support | Approval of a registry maintainer. |
-| Anything by someone else, or outside `registry/` and `hosted/` | Approval of a registry maintainer. |
+Nothing is merged by itself. Every pull request needs passing checks and the
+approval of a registry maintainer, given on its last commit: a new push asks for
+a new approval. A module that was fine can be followed by a version that is
+not, so every version is read, whoever publishes it.
 
-For a new module a maintainer checks that the name is fair, that the module is
-what it says, and that it has no place in an existing one. It is not a code
-review: the quality of a module is its author's.
+What the maintainer looks at:
+
+| Change | Looks at |
+| --- | --- |
+| A new version | What changed in the sources since the version before it. The checks link to that comparison. |
+| A new vendor, or a change of its owners | Who claims the prefix. |
+| A new module | That the name is fair, that the module is what it says, and that it has no place in an existing one. |
+| The first version of a module with CMake support | Its CMake code, which runs on the machine of everyone who uses the module. |
+| A yank, or a change of how a module is presented | That it comes from an owner of the vendor or a maintainer of the module. |
+| Anything by someone else, or outside `registry/` and `hosted/` | Everything. |
+
+The review looks for what should not be there: code that does something else
+than the module says, downloads, binaries. It is not a review of quality, which
+is its author's.
+
+A pull request that touches anything outside `registry/` and `hosted/` can
+change the checks themselves, so their result says nothing about it: it is read
+as a change of the registry, file by file.
+
+Once a version is merged it cannot change: the registry pins the commit and the
+hash of its files, and `yup` refuses sources that do not match.
 
 ## Published versions do not change
 
