@@ -14,9 +14,9 @@ from it, and that index is what `yup` reads.
 
 ## Status
 
-Not open for submissions yet. The formats and the rules are written, see below.
-The checks that build each submission and the website arrive with the first
-release of the CLI.
+Not open for submissions yet. The formats, the rules and the workflows are
+written, see below. The workflows install the released `yup` tool, so they start
+working with its first release. The website comes after.
 
 ## Using a module
 
@@ -47,6 +47,26 @@ A new module, or a new vendor, is reviewed by a maintainer first.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rules: names, ownership, what is
 reviewed and how a version is yanked.
+
+## How a pull request is handled
+
+| Workflow | Does |
+| --- | --- |
+| `Validate` | Checks the change with `yup registry validate`, then builds each new version on macOS, Windows and Linux, with the oldest and the newest release of YUP it supports. Read only, no secrets. |
+| `Merge` | Validates the change again from the default branch, and merges it when it needs no maintainer. It never runs anything of the pull request. |
+| `Deploy` | Builds the index from the default branch and publishes it on GitHub Pages. |
+
+The version of the tool they use is the one of `.yup-version`, verified by its
+build attestation.
+
+The same checks run on a checkout, with [`just`](https://github.com/casey/just)
+and the `yup` tool installed:
+
+```sh
+just validate --base origin/main      # what Validate checks
+just build_module acme_knobs 0.4.2 2.0.1   # what it builds: a module, its version, a release of YUP
+just index                            # the index, in build/site/index/v1
+```
 
 ## Layout
 

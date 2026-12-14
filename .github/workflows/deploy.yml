@@ -1,0 +1,70 @@
+# Builds the index from the default branch and deploys it to GitHub Pages, where the yup tool and
+# the website read it. Build results are taken from the branch `builds` when there is one.
+
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - registry/**
+      - hosted/**
+      - .yup-version
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  index:
+    name: Build the index
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-yup
+
+      - name: Fetch the build results
+        run: |
+          if git ls-remote --exit-code --heads origin builds > /dev/null; then
+            git fetch --quiet --depth 1 origin builds
+            git worktree add --quiet --detach "$RUNNER_TEMP/builds" FETCH_HEAD
+          else
+            mkdir -p "$RUNNER_TEMP/builds/builds"
+          fi
+
+      - name: Build the index
+        run: >-
+          yup registry build-index .
+          --output site/index/v1
+          --builds "$RUNNER_TEMP/builds/builds"
+          --repository "https://github.com/$GITHUB_REPOSITORY"
+          --website "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: index
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

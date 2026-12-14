@@ -1,0 +1,39 @@
+# Installs the release of the yup tool this registry is checked with: the version of .yup-version,
+# after verifying that its binary was built by the release workflow of kunitoki/yup-cli.
+
+name: Set up yup
+description: Installs the released yup tool, verified by its attestation
+
+runs:
+  using: composite
+  steps:
+    - name: Install yup
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version="$(cat "$GITHUB_ACTION_PATH/../../../.yup-version")"
+
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          macOS-*) archive="yup-macos-universal.tar.gz" ;;
+          Linux-X64) archive="yup-linux-x64.tar.gz" ;;
+          Linux-ARM64) archive="yup-linux-arm64.tar.gz" ;;
+          Windows-X64) archive="yup-windows-x64.zip" ;;
+          Windows-ARM64) archive="yup-windows-arm64.zip" ;;
+          *) echo "there is no yup for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+        esac
+
+        directory="$RUNNER_TEMP/yup-$version"
+        mkdir -p "$directory"
+
+        gh release download "v$version" --repo kunitoki/yup-cli --pattern "$archive" --dir "$directory" --clobber
+        gh attestation verify "$directory/$archive" --repo kunitoki/yup-cli
+
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          (cd "$directory" && 7z x -y "$archive" > /dev/null)
+        else
+          tar -xzf "$directory/$archive" -C "$directory"
+        fi
+
+        echo "$directory" >> "$GITHUB_PATH"
+        "$directory/yup" version
