@@ -26,7 +26,11 @@ runs:
         directory="$RUNNER_TEMP/yup-$version"
         mkdir -p "$directory"
 
-        gh release download "v$version" --repo kunitoki/yup-cli --pattern "$archive" --dir "$directory" --clobber
+        if ! gh release download "v$version" --repo kunitoki/yup-cli --pattern "$archive" --dir "$directory" --clobber; then
+          echo "::error::yup $version, the version of .yup-version, has no release with $archive: https://github.com/kunitoki/yup-cli/releases"
+          exit 1
+        fi
+
         gh attestation verify "$directory/$archive" --repo kunitoki/yup-cli
 
         if [ "$RUNNER_OS" = "Windows" ]; then
