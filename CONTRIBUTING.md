@@ -42,6 +42,25 @@ The file formats are in the
 
 A module can be published either way, and change between versions.
 
+## Modules with CMake support
+
+A module can bring CMake functions with it, for what must happen when a project
+is built: generating code, compiling assets, building a tool. `yup_cmajor` and
+its `yup_add_cmajor_patch` are the model. The
+[specification](https://github.com/kunitoki/yup-cli/blob/main/docs/design/module-cmake.md)
+has the details. In short:
+
+- The module names its CMake file in `yup.yaml` (`cmake:`), and an `example`
+  folder that uses it, which the checks build.
+- The file starts with `include_guard (GLOBAL)` and only defines functions,
+  macros, options and cache variables named after the module.
+- Including it does nothing else: no targets, no downloads, no processes. The
+  work is done by its functions, preferably when building.
+- What a build step downloads is a pinned version, checked against a SHA-256.
+
+That code runs on the machine of everyone who configures a project using the
+module, so the first version of a module that has it is read by a maintainer.
+
 ## Who merges what
 
 | Change | Needs |
@@ -49,6 +68,7 @@ A module can be published either way, and change between versions.
 | A new version, a metadata edit or a yank, by an owner of the vendor or a maintainer of the module | Passing checks. Merged automatically. |
 | A new vendor, or a change of its owners | Approval of a registry maintainer. |
 | A new module | Approval of a registry maintainer. |
+| The first version of a module with CMake support | Approval of a registry maintainer. |
 | Anything by someone else, or outside `registry/` and `hosted/` | Approval of a registry maintainer. |
 
 For a new module a maintainer checks that the name is fair, that the module is
