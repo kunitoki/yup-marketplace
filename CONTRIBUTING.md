@@ -27,14 +27,16 @@ repository.
 ## Names
 
 - A vendor id is short, lowercase letters and digits: `acme`.
-- Every module of a vendor starts with its id and an underscore: `acme_knobs`.
-  The `vendor` of the declaration is the vendor id.
+- The name of a module is the id of its vendor, alone or with an underscore and
+  the rest: `acme` or `acme_knobs`. The `vendor` of the declaration is the
+  vendor id.
 - `yup`, and the names YUP itself provides, are reserved.
 - A vendor id is claimed by the first pull request that adds
   `registry/vendors/<vendor>.yaml`, with the GitHub logins of its owners.
-- Names that could be taken for another project, an official module or a well
-  known library are refused. Prefix a wrapper with your vendor id, as every
-  module is: `acme_libsamplerate`.
+- A library published as a module can be a vendor of its own, named after it:
+  `bullet3`. Its owners are the ones who keep the module, and a maintainer of
+  the registry decides who claims the name of a known library or project.
+  Otherwise prefix a wrapper with your vendor id: `acme_libsamplerate`.
 
 ## Where the sources live
 
