@@ -1,0 +1,43 @@
+# Builds a version of a module of this registry with a release of YUP, in a project made for it:
+# what the checks of a pull request and the builds of the default branch both run.
+#
+# It compiles the code of the module, so the job that uses it has a read only token and no secret.
+
+name: Build a module
+description: Builds a version of a module of this registry with a release of YUP
+
+inputs:
+  module:
+    description: The name of the module
+    required: true
+  version:
+    description: Its version
+    required: true
+  yup:
+    description: The release of YUP to build with, such as 2.0.1
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: >-
+        sudo apt-get update && sudo apt-get install -y
+        libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype6-dev
+        libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev
+        libxrandr-dev libxrender-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev
+        libglu1-mesa-dev libegl1-mesa-dev mesa-common-dev
+
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: "3.13"
+
+    - name: Build the module
+      shell: bash
+      env:
+        MODULE: ${{ inputs.module }}
+        VERSION: ${{ inputs.version }}
+        FRAMEWORK: ${{ inputs.yup }}
+      run: python tools/build_module.py "$MODULE" "$VERSION" --yup "$FRAMEWORK"

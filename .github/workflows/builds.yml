@@ -1,0 +1,197 @@
+# Builds the newest version of each module on the desktop platforms it supports, with the oldest and
+# the newest release of YUP in its range, and records the results in the branch `builds`, which is
+# where the index takes the platforms it shows as built.
+#
+# Only the builds that have no result are run: the ones of a version that was just published, and
+# the ones a new release of YUP adds. A build that fails is recorded too, with an issue that tells
+# the owners of the module, and is not run again until it is asked by hand.
+#
+# The jobs that compile the code of the modules have a read only token and no secret. The job that
+# writes the results never runs that code: it reads how each job ended from GitHub.
+
+name: Builds
+
+on:
+  schedule:
+    # GitHub reads it in UTC: around 4 in the morning in central Europe, 5 in summer
+    - cron: "17 3 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - registry/**
+      - hosted/**
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Build again what already has a result
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Find the builds to run
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ./.github/actions/setup-yup
+
+      - name: Fetch the build results
+        run: |
+          if git ls-remote --exit-code --heads origin builds > /dev/null; then
+            git fetch --quiet --depth 1 origin builds
+            git worktree add --quiet --detach "$RUNNER_TEMP/builds" FETCH_HEAD
+          else
+            mkdir -p "$RUNNER_TEMP/builds/builds"
+          fi
+
+      - name: Find the builds to run
+        id: plan
+        env:
+          ALL: ${{ inputs.all }}
+        run: |
+          if [ "$ALL" = "true" ]; then all="--all"; fi
+          yup registry builds . --builds "$RUNNER_TEMP/builds/builds" ${all:-} --json > plan.json || status=$?
+          jq -r 'if .ok then empty else .error.message, (.error.details.problems // [] | .[] | "::error::" + .) end' plan.json
+          test "${status:-0}" = "0"
+
+          # The platforms the runners have. A run has at most 256 jobs: what is left is found by the next one
+          jq -c '[.data.builds[] | select(.platform == "mac" or .platform == "windows" or .platform == "linux")
+                  | . + { os: ({ mac: "macos-latest", windows: "windows-latest", linux: "ubuntu-latest" }[.platform]) }] | .[0:200]' plan.json > builds.json
+          echo "builds=$(cat builds.json)" >> "$GITHUB_OUTPUT"
+          echo "$(jq length builds.json) builds to run" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: ${{ matrix.module }} ${{ matrix.version }} (${{ matrix.platform }}, YUP ${{ matrix.yup }})
+    needs: plan
+    if: needs.plan.outputs.builds != '[]'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.builds) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-yup
+
+      - uses: ./.github/actions/build-module
+        with:
+          module: ${{ matrix.module }}
+          version: ${{ matrix.version }}
+          yup: ${{ matrix.yup }}
+
+  record:
+    name: Record the results
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.builds != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ./.github/actions/setup-yup
+
+      - name: Check out the branch of the results
+        run: |
+          if git ls-remote --exit-code --heads origin builds > /dev/null; then
+            git fetch --quiet --depth 1 origin builds
+            git worktree add --quiet -B builds "$RUNNER_TEMP/builds" FETCH_HEAD
+          else
+            git worktree add --quiet --orphan -b builds "$RUNNER_TEMP/builds"
+          fi
+
+      - name: Record how each build ended
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILDS: ${{ needs.plan.outputs.builds }}
+        run: |
+          # How a job ended is asked to GitHub, and not to the job, which ran the code of a module
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" --paginate \
+            --jq '.jobs[] | [.name, .conclusion // "", .html_url] | @tsv' > jobs.tsv
+
+          jq -r '.[] | [.module, .version, .platform, .yup] | @tsv' <<< "$BUILDS" > builds.tsv
+          : > failed.tsv
+
+          while IFS=$'\t' read -r module version platform framework; do
+            job="$(awk -F '\t' -v name="$module $version ($platform, YUP $framework)" '$1 == name' jobs.tsv | tail -n 1)"
+            url="$(cut -f 3 <<< "$job")"
+
+            # A build that was cancelled has no result: the next run finds it again
+            case "$(cut -f 2 <<< "$job")" in
+              success) result="ok" ;;
+              failure | timed_out) result="failed" ;;
+              *) continue ;;
+            esac
+
+            yup registry record . --builds "$RUNNER_TEMP/builds/builds" --module "$module" --module-version "$version" \
+              --platform "$platform" --yup "$framework" --result "$result" --run "$url"
+
+            if [ "$result" = "failed" ]; then
+              printf '%s\t%s\t%s\t%s\t%s\n' "$module" "$version" "$platform" "$framework" "$url" >> failed.tsv
+            fi
+          done < builds.tsv
+
+      - name: Push the results
+        id: push
+        working-directory: ${{ runner.temp }}/builds
+        run: |
+          git add --all
+
+          if git diff --cached --quiet; then
+            echo "There is nothing to record"
+            exit 0
+          fi
+
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --message "Record the builds of run $GITHUB_RUN_ID"
+          git push --quiet origin HEAD:builds
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Tell about the builds that failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while IFS=$'\t' read -r module version platform framework url; do
+            title="$module $version does not build on $platform with YUP $framework"
+            echo "- [$title]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+            if [ -n "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then
+              continue
+            fi
+
+            # The owners of the vendor and the maintainers of the module are the ones who can publish a version that builds
+            owners="$( { yq -r '.owners // [] | .[]' "registry/vendors/${module%%_*}.yaml"; yq -r '.maintainers // [] | .[]' "registry/modules/$module/module.yaml"; } | sort -u | sed 's/^/@/' | paste -sd ' ' -)"
+
+            gh issue create --title "$title" --body "[The build]($url) of \`$module\` $version failed on $platform with YUP $framework.
+
+          A version that builds is published with \`yup publish\`. Until then the website does not show the module as built there.
+
+          $owners"
+          done < failed.tsv
+
+      # The index is built from the default branch and from the results: a push of this workflow starts no other
+      - name: Deploy the index with the results
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"

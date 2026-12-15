@@ -54,11 +54,14 @@ reviewed and how a version is yanked.
 | --- | --- |
 | `Validate` | Checks the change with `yup registry validate`, then builds each new version on macOS, Windows and Linux, with the oldest and the newest release of YUP it supports. Read only, no secrets. Its summary tells the maintainer what to read, with a link to what changed in the sources. |
 | `Deploy` | Builds the index from the default branch and publishes it on GitHub Pages. |
+| `Builds` | Every day, and when a version is published: builds the newest version of each module that has no result yet, on its desktop platforms, with the oldest and the newest release of YUP it supports. A new release of YUP is such a build. The results go to the branch `builds`, which is where the website takes the platforms it shows as built, and a build that fails opens an issue for the owners of the module. |
 
 The version of the tool they use is the one of `.yup-version`, verified by its
 build attestation.
 
 No workflow merges anything, and `Deploy` only publishes the default branch.
+The jobs that compile the code of a module have a read only token: `Builds`
+writes its results from another job, which asks GitHub how each build ended.
 
 ### Settings of the repository
 
@@ -71,6 +74,9 @@ What the workflows rely on, set once by an admin:
   ```sh
   gh api repos/kunitoki/yup-marketplace/rulesets --method POST --input .github/rulesets/main.json
   ```
+
+  The ruleset of `.github/rulesets/builds.json` keeps the branch `builds`, where
+  `Builds` writes, from being deleted or rewritten. It is applied the same way.
 
 - **Pages.** Source: GitHub Actions. The environment `github-pages` deploys from
   the default branch only.
