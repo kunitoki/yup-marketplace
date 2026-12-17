@@ -1,7 +1,7 @@
 version: 3.25.0
 source:
   hosted: true
-treeHash: sha256-6b1773a55b226f59bb3fb9c98f9ebbbfc531fd26cb32adffadb293580dc8f430
+treeHash: sha256-a01f92951792c791b97bd93568f661b414402860520e3931c70a84ffaac62812
 license: Zlib
 yup: ">=3.0.0, <4.0.0"
 platforms: [mac, windows, linux, android, ios, wasm]

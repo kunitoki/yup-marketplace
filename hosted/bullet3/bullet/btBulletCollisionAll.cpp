@@ -34,13 +34,16 @@
 #include "BulletCollision/CollisionDispatch/btUnionFind.cpp"
 #include "BulletCollision/CollisionDispatch/btCollisionWorldImporter.cpp"
 #include "BulletCollision/CollisionDispatch/btGhostObject.cpp"
+// YUP patch: keep each collision algorithm's iteration limit local to its source.
 #include "BulletCollision/NarrowPhaseCollision/btContinuousConvexCollision.cpp"
+#undef MAX_ITERATIONS
 #include "BulletCollision/NarrowPhaseCollision/btGjkEpaPenetrationDepthSolver.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btPolyhedralContactClipping.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btConvexCast.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btGjkPairDetector.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btRaycastCallback.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btGjkConvexCast.cpp"
+#undef MAX_ITERATIONS
 #include "BulletCollision/NarrowPhaseCollision/btMinkowskiPenetrationDepthSolver.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btSubSimplexConvexCast.cpp"
 #include "BulletCollision/NarrowPhaseCollision/btGjkEpa2.cpp"

@@ -41,7 +41,7 @@ Bullet is included as Bullet names it, such as
 ## What is in it
 
 The sources of the tag `3.25` of Bullet
-(`2c204c49e56ed15ec5fcfa71d199ab6d6570b3f5`), unchanged, in `bullet/`: three of
+(`2c204c49e56ed15ec5fcfa71d199ab6d6570b3f5`) are in `bullet/`: three of
 its libraries, with the headers and the sources of each and nothing else.
 
 | Library | Has |
@@ -51,6 +51,8 @@ its libraries, with the headers and the sources of each and nothing else.
 | `BulletDynamics` | Rigid bodies, constraints and their solvers, vehicles, character controllers, Featherstone multibodies. |
 
 Each is compiled as one file, the way Bullet does with its `bt*All.cpp`.
+The only change to Bullet is in `btBulletCollisionAll.cpp`: it undefines
+`MAX_ITERATIONS` after each source that defines it, preserving both limits.
 
 Soft bodies (`BulletSoftBody`), inverse dynamics, the OpenCL pipeline
 (`Bullet3*`) and the examples of Bullet are not part of the module.

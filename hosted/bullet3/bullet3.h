@@ -1,5 +1,5 @@
 /*
-  Bullet 3 as a YUP module: the sources of bullet/ are the ones of Bullet 3.25, unchanged,
+  Bullet 3 as a YUP module: the sources in bullet/ are based on Bullet 3.25,
   under the zlib license of the LICENSE file. See README.md for what is in it.
 
   BEGIN_YUP_MODULE_DECLARATION
