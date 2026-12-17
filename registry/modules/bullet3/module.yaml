@@ -1,0 +1,6 @@
+name: bullet3
+summary: "The Bullet 3 physics library: collision detection and rigid body dynamics"
+categories: ["3d"]
+keywords: [physics, bullet, collision, "rigid body", simulation]
+homepage: "https://pybullet.org"
+repository: "https://github.com/kunitoki/yup-marketplace"

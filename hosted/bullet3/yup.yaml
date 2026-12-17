@@ -1,0 +1,12 @@
+manifest: 1
+
+module:
+  summary: "The Bullet 3 physics library: collision detection and rigid body dynamics"
+  categories: [3d]
+  keywords: [physics, bullet, collision, rigid body, simulation]
+  platforms: [mac, windows, linux, android, ios, wasm]
+  homepage: https://pybullet.org
+  repository: https://github.com/kunitoki/yup-marketplace
+
+yup:
+  version: ">=3.0.0, <4.0.0"
