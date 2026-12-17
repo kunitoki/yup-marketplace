@@ -83,9 +83,19 @@ test("markdown is escaped before it becomes markup", () => {
     assert.match(html, /<h2>Title<\/h2>/);
     assert.match(html, /&lt;script&gt;/);
     assert.match(html, /<strong>bold<\/strong>/);
-    assert.match(html, /<ul><li>one<\/li><li>two<\/li><\/ul>/);
-    assert.match(html, /<pre><code>&lt;b&gt;code&lt;\/b&gt;<\/code><\/pre>/);
+    assert.match(html, /<ul>\s*<li>one<\/li>\s*<li>two<\/li>\s*<\/ul>/);
+    assert.match(html, /<pre><code>&lt;b&gt;code&lt;\/b&gt;\s*<\/code><\/pre>/);
     assert.doesNotMatch(html, /<script|href="javascript/);
+});
+
+test("module READMEs render tables and highlight tagged examples", () => {
+    const html = renderMarkdown("| Library | Has |\n| --- | --- |\n| `core` | *helpers* |");
+    assert.match(html, /<th>Library<\/th>/);
+    assert.match(html, /<td><em>helpers<\/em><\/td>/);
+
+    for (const language of ["cpp", "c++", "python", "py"])
+        assert.match(renderMarkdown(`\`\`\`${language}\nreturn 42\n\`\`\``), /<span class="hljs-keyword">return<\/span>/);
+    assert.match(renderMarkdown("```unknown\n<tag>\n```"), /&lt;tag&gt;/);
 });
 
 test("a module with an icon shows it over its letters, and one without shows the letters", () => {

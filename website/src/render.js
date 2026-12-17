@@ -3,6 +3,12 @@
 // Everything they show comes from the registry, which anyone can write to through a pull request:
 // every text is escaped and every address is checked before it reaches the page.
 
+import hljs from "highlight.js/lib/core";
+import bash from "highlight.js/lib/languages/bash";
+import cpp from "highlight.js/lib/languages/cpp";
+import python from "highlight.js/lib/languages/python";
+import MarkdownIt from "markdown-it";
+
 export const INDEX = "index/v1/";
 
 const PLATFORMS = { mac: "macos", ios: "ios", windows: "windows", linux: "linux", android: "android", wasm: "web" };
@@ -45,69 +51,25 @@ const codeBlock = (name, lines) => `<div class="code-block" data-copy-scope>
 
 // ---------------------------------------------------------------- markdown
 
-function inline(text) {
-    return esc(text)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-}
+hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("cpp", cpp);
+hljs.registerLanguage("python", python);
 
-/** The README of a module: headings, paragraphs, lists, code. It is escaped first, so nothing else becomes markup. */
+const readmeParser = new MarkdownIt({
+    html: false,
+    highlight(code, language) {
+        return hljs.getLanguage(language) ? hljs.highlight(code, { language }).value : "";
+    },
+});
+readmeParser.validateLink = isWebLink;
+readmeParser.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
+    tokens[index].attrSet("target", "_blank");
+    tokens[index].attrSet("rel", "noopener noreferrer");
+    return renderer.renderToken(tokens, index, options);
+};
+
 export function renderMarkdown(markdown) {
-    const html = [];
-    let paragraph = [];
-    let list = null;
-    let code = null;
-
-    const flush = () => {
-        if (paragraph.length)
-            html.push(`<p>${inline(paragraph.join(" "))}</p>`);
-        if (list)
-            html.push(`<${list.kind}>${list.items.map((item) => `<li>${inline(item)}</li>`).join("")}</${list.kind}>`);
-        paragraph = [];
-        list = null;
-    };
-
-    for (const line of String(markdown ?? "").replace(/\r\n?/g, "\n").split("\n")) {
-        if (code !== null) {
-            if (line.startsWith("```")) {
-                html.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
-                code = null;
-            } else {
-                code.push(line);
-            }
-            continue;
-        }
-
-        const heading = line.match(/^(#{1,3})\s+(.*)$/);
-        const item = line.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)$/);
-
-        if (line.startsWith("```")) {
-            flush();
-            code = [];
-        } else if (heading) {
-            flush();
-            html.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`);
-        } else if (item) {
-            const kind = item[1] ? "ol" : "ul";
-            if (paragraph.length || (list && list.kind !== kind))
-                flush();
-            list ??= { kind, items: [] };
-            list.items.push(item[2]);
-        } else if (line.trim() === "") {
-            flush();
-        } else {
-            if (list)
-                flush();
-            paragraph.push(line.trim());
-        }
-    }
-
-    if (code !== null)
-        html.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
-
-    flush();
-    return html.join("\n");
+    return readmeParser.render(String(markdown ?? ""));
 }
 
 // ----------------------------------------------------------------- catalog

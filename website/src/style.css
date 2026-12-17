@@ -517,7 +517,9 @@ pre.code .comment {
 .readme p,
 .readme ul,
 .readme ol,
-.readme pre {
+.readme pre,
+.readme blockquote,
+.readme table {
     max-width: 80ch;
     margin-top: 14px;
 }
@@ -531,6 +533,24 @@ pre.code .comment {
     margin-top: 6px;
 }
 
+.readme table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.readme th,
+.readme td {
+    padding: 6px 12px;
+    border: 1px solid var(--hairline);
+    text-align: left;
+}
+
+.readme img {
+    max-width: 100%;
+}
+
+.readme blockquote,
 .readme pre {
     overflow-x: auto;
     padding-left: 18px;

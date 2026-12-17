@@ -1,5 +1,6 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
+import "highlight.js/styles/github-dark.css";
 import "./style.css";
 
 import { INDEX, renderCatalog, renderHome, renderMissing, renderModule, renderPublish, renderVendor } from "./render.js";

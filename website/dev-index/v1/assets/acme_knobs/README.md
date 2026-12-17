@@ -4,7 +4,7 @@ Rotary knobs and faders for YUP, drawn with the vector renderer and themed from 
 
 ## Using it
 
-```
+```cpp
 #include <acme_knobs/acme_knobs.h>
 
 acme::Knob cutoff { "Cutoff" };
