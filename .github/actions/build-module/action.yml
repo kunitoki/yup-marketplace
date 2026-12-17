@@ -28,7 +28,7 @@ runs:
         libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype6-dev
         libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev
         libxrandr-dev libxrender-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev
-        libglu1-mesa-dev libegl1-mesa-dev mesa-common-dev
+        libglu1-mesa-dev libegl1-mesa-dev mesa-common-dev xvfb xauth
 
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
       with:

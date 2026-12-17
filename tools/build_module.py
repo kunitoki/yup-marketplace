@@ -6,7 +6,7 @@
 """Builds a version of a module of this registry in a project made for it.
 
 It is what the checks of a pull request run, for each platform and release of YUP: an index is
-built from this checkout, a console project depends on the version, `yup sync` resolves and
+built from this checkout, a test project depends on the version, `yup sync` resolves and
 fetches it with everything it needs, and CMake builds it. The example of a module with CMake
 support is built with it.
 
@@ -32,13 +32,24 @@ project (${YUP_PROJECT_NAME} VERSION ${YUP_PROJECT_VERSION})
 
 yup_bootstrap_dependencies()
 
-yup_standalone_app (
-    TARGET_NAME ${YUP_PROJECT_NAME}
-    TARGET_VERSION ${YUP_PROJECT_VERSION}
-    TARGET_CONSOLE ON
-    MODULES ${YUP_PROJECT_MODULES})
+yup_module_test_target (${YUP_PROJECT_NAME} ${YUP_PROJECT_MODULES})
 
 target_sources (${YUP_PROJECT_NAME} PRIVATE main.cpp)
+"""
+
+TESTS = """
+enable_testing()
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT DEFINED ENV{DISPLAY})
+    yup_module_requires_gui (${YUP_PROJECT_MODULES} gui)
+    if (gui)
+        find_program (xvfb_run xvfb-run REQUIRED)
+        set_property (TARGET ${YUP_PROJECT_NAME} PROPERTY TEST_LAUNCHER "${xvfb_run};-a")
+    endif()
+endif()
+file (GLOB tests ".yup/packages/${YUP_PROJECT_MODULES}/tests/*.cpp")
+set_source_files_properties (${tests} PROPERTIES HEADER_FILE_ONLY OFF)
+target_sources (${YUP_PROJECT_NAME} PRIVATE ${tests})
+add_test (NAME ${YUP_PROJECT_MODULES} COMMAND ${YUP_PROJECT_NAME})
 """
 
 
@@ -75,23 +86,30 @@ def main():
             "manifest: 1\n\nproject:\n  name: ModuleCheck\n  version: 0.1.0\n\n"
             f'yup:\n  version: "={arguments.yup}"\n\ndependencies:\n  {arguments.module}: "={arguments.version}"\n',
             encoding="utf-8", newline="\n")
-        (project / "main.cpp").write_text(f"#include <{arguments.module}/{arguments.module}.h>\n\nint main()\n{{\n    return 0;\n}}\n", encoding="utf-8", newline="\n")
+        environment = {**os.environ, "YUP_REGISTRY": str(work / "index"), "YUP_HOME": str(work / "home")}
+        run([yup, "sync"], cwd=project, env=environment)
+        run([yup, "tree"], cwd=project, env=environment)
+
+        has_tests = any((project / ".yup/packages" / arguments.module / "tests").glob("*.cpp"))
+        main_source = f"#include <{arguments.module}/{arguments.module}.h>\n"
+        if not has_tests:
+            main_source += "\nint main() { return 0; }\n"
+        (project / "main.cpp").write_text(main_source, encoding="utf-8", newline="\n")
 
         # The example of a module with CMake support uses what its CMake file defines, and is built with the project
         version_file = ROOT / "registry/modules" / arguments.module / "versions" / f"{arguments.version}.yaml"
         example = next((line.split(":", 1)[1].strip().strip('"') for line in version_file.read_text(encoding="utf-8").splitlines() if line.startswith("example:")), None)
-        cmakelists = CMAKELISTS
+        cmakelists = CMAKELISTS + (TESTS if has_tests else "")
 
         if example is not None:
             cmakelists += f"\nadd_subdirectory (.yup/packages/{arguments.module}/{example} example)\n"
 
         (project / "CMakeLists.txt").write_text(cmakelists, encoding="utf-8", newline="\n")
 
-        environment = {**os.environ, "YUP_REGISTRY": str(work / "index"), "YUP_HOME": str(work / "home")}
-        run([yup, "sync"], cwd=project, env=environment)
-        run([yup, "tree"], cwd=project, env=environment)
         run(["cmake", "-S", ".", "-B", "build", "-DCMAKE_BUILD_TYPE=Release"], cwd=project)
         run(["cmake", "--build", "build", "--config", "Release", "--parallel"], cwd=project)
+        if has_tests:
+            run(["ctest", "--test-dir", "build", "-C", "Release", "--output-on-failure", "--no-tests=error"], cwd=project)
 
     print(f"{arguments.module} {arguments.version} builds with YUP {arguments.yup}")
 

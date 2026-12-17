@@ -32,6 +32,9 @@ it. Link it like any module: `MODULES ${YUP_PROJECT_MODULES}`, or by its target
 
 ## Publishing a module
 
+No separate repository is needed. [Work in a marketplace fork](CONTRIBUTING.md#working-in-a-marketplace-fork)
+under `hosted/<name>/`, or publish from your own repository as follows.
+
 A module is a normal YUP module folder, with a `yup.yaml` next to its master
 header. From that folder:
 

@@ -14,8 +14,8 @@ The file formats are in the
 - A `yup.yaml` in that folder with a `module` section: summary, categories,
   platforms, the range of YUP versions supported and its dependencies.
 - A semantic version, `MAJOR.MINOR.PATCH`, in the declaration.
-- An open source license: an SPDX expression in the declaration and a license
-  file in the folder.
+- An open source license: `license:` in the master header's declaration is
+  an SPDX expression, not a field in `yup.yaml`. Include the license file too.
 - Dependencies that are YUP modules or modules of this registry.
 - No precompiled binaries, no file over 5 MB, no symbolic links, and no `;`, `[`,
   `]` or `\` in a file name.
@@ -46,6 +46,39 @@ repository.
   For small modules that do not need a repository of their own.
 
 A module can be published either way, and change between versions.
+
+## Working in a marketplace fork
+
+From the root of your fork, on a new branch:
+
+```sh
+yup module new acme_delay --dir hosted --summary "A delay"
+# Edit hosted/acme_delay, including its header and yup.yaml.
+yup module check hosted/acme_delay
+yup test hosted/acme_delay
+yup publish hosted/acme_delay --hosted --registry-dir . --owner YOUR_GITHUB_LOGIN
+yup registry validate --base upstream/main
+```
+
+Use a CLI whose `yup help test` shows `<module-dir>`. Older versions can
+delete the source folder when publishing in place. Use your actual upstream
+branch for validation. `--owner` is needed only for a new vendor.
+
+Declare dependencies in the module's own `yup.yaml` and header. There is no
+shared project to edit. `yup test` builds a temporary consumer of that module
+using its YUP range. All `tests/*.cpp` form one console program: provide one
+`main()` and return nonzero on failure. If the module depends on `yup_gui`,
+even indirectly, both the CLI and CI build a GUI target instead of a console
+target. Tests still provide `main()` and handle their own GUI initialization.
+Linux CI supplies a virtual display for GUI tests. Without tests, the CLI builds and runs
+a program that includes the master header. CI also runs module tests on the
+desktop builds.
+
+`--registry-dir .` writes metadata without opening a pull request. Include
+both `hosted/acme_delay/` and the generated `registry/` files in your pull
+request. For later releases, bump the version in the header first. To let
+`yup` open the pull request instead, omit `--registry-dir .`; it copies the
+module into a separate checkout and uses your GitHub account.
 
 ## Modules with CMake support
 
