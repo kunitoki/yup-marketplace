@@ -1,0 +1,20 @@
+{
+  "module": "bullet3",
+  "version": "3.25.0",
+  "results": [
+    {
+      "platform": "windows",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-17",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50050485235/job/154297558703"
+    },
+    {
+      "platform": "linux",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-17",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50050485235/job/154297558774"
+    }
+  ]
+}
