@@ -1,0 +1,6 @@
+name: cmajor
+summary: "Runs Cmajor patches as YUP audio processors using build-time C++ generation"
+categories: [dsp]
+keywords: [cmajor, audio, plugin, synth]
+homepage: "https://cmajor.dev/"
+repository: "https://github.com/kunitoki/yup-marketplace"
