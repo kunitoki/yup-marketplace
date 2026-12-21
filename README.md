@@ -62,6 +62,11 @@ reviewed and how a version is yanked.
 The version of the tool they use is the one of `.yup-version`, verified by its
 build attestation.
 
+To retry one module, open **Actions > Builds > Run workflow** on `main` and
+enter its exact name (for example, `bullet3`). This rebuilds only that module,
+even if it already has results. Leave the name blank to build missing results
+only, or check **Rebuild all modules** with the name blank to rebuild everything.
+
 No workflow merges anything, and `Deploy` only publishes the default branch.
 The jobs that compile the code of a module have a read only token: `Builds`
 writes its results from another job, which asks GitHub how each build ended.

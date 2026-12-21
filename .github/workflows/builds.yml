@@ -23,8 +23,12 @@ on:
       - hosted/**
   workflow_dispatch:
     inputs:
+      module:
+        description: Rebuild only this module (e.g. bullet3), including recorded results
+        type: string
+        required: false
       all:
-        description: Build again what already has a result
+        description: Rebuild all modules (ignored when a module is named)
         type: boolean
         default: false
 
@@ -61,14 +65,18 @@ jobs:
         id: plan
         env:
           ALL: ${{ inputs.all }}
+          MODULE: ${{ inputs.module }}
         run: |
-          if [ "$ALL" = "true" ]; then all="--all"; fi
+          if [ "$ALL" = "true" ] || [ -n "$MODULE" ]; then all="--all"; fi
           yup registry builds . --builds "$RUNNER_TEMP/builds/builds" ${all:-} --json > plan.json || status=$?
           jq -r 'if .ok then empty else .error.message, (.error.details.problems // [] | .[] | "::error::" + .) end' plan.json
           test "${status:-0}" = "0"
 
           # A run has at most 256 jobs: what is left is found by the next one
-          jq -c -f tools/build_matrix.jq plan.json | jq -c '.[0:200]' > builds.json
+          jq -c -f tools/build_matrix.jq plan.json | jq -c --arg name "$MODULE" '
+            map(select($name == "" or .module == $name))
+            | if $name != "" and length == 0 then error("No builds found for module: " + $name)
+              else .[0:200] end' > builds.json
           echo "builds=$(cat builds.json)" >> "$GITHUB_OUTPUT"
           echo "$(jq length builds.json) builds to run" >> "$GITHUB_STEP_SUMMARY"
 
