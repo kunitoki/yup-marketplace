@@ -322,7 +322,7 @@ export function renderPublish() {
             ${label(2, "what happens next")}
             <dl class="rows">
                 <dt>checked</dt><dd>The entry is validated and the sources are fetched and compared with it.</dd>
-                <dt>built</dt><dd>The module is built on every desktop platform it supports, with the oldest and the newest release of YUP in its range.</dd>
+                <dt>built</dt><dd>The module is built and tested on each platform it supports, with the oldest and the newest release of YUP in its range.</dd>
                 <dt>read</dt><dd>A maintainer of the registry reads what changed since the version before it, and approves. Every version is read, also those of a module that is already here.</dd>
                 <dt>pinned</dt><dd>Once merged, a version cannot change: the registry keeps its commit and the hash of its files, and <code>yup</code> refuses sources that do not match.</dd>
                 <dt>kept</dt><dd>A version is never removed, so that every lock keeps resolving. <code>yup yank</code> takes a bad one out of new resolutions.</dd>

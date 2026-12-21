@@ -70,9 +70,8 @@ using its YUP range. All `tests/*.cpp` form one console program: provide one
 `main()` and return nonzero on failure. If the module depends on `yup_gui`,
 even indirectly, both the CLI and CI build a GUI target instead of a console
 target. Tests still provide `main()` and handle their own GUI initialization.
-Linux CI supplies a virtual display for GUI tests. Without tests, the CLI builds and runs
-a program that includes the master header. CI also runs module tests on the
-desktop builds.
+Linux CI supplies a virtual display for GUI tests. Without tests, the CLI and CI
+build and run a program that includes the master header.
 
 `--registry-dir .` writes metadata without opening a pull request. Include
 both `hosted/acme_delay/` and the generated `registry/` files in your pull
@@ -146,7 +145,17 @@ Projects that already locked it keep building and get a warning.
 Every pull request is validated and then built: a console project is created
 with the CLI, the module added, and the project configured and built on each
 platform the version lists, with the oldest and the newest YUP release it
-supports. The tests of the module run when it has them.
+supports. CI runs the tests natively on desktop, on an x86_64 Android emulator,
+in an arm64 iOS simulator and under Node.js for WebAssembly. Mobile tests run
+as command-line executables, not installed applications.
+
+To reproduce a check from a committed checkout, run
+`just build_module <module> <version> <yup-version>` for the host or append
+`android`, `ios` or `wasm`. Cross-builds require Ninja and the corresponding tools:
+
+- Android: `ANDROID_NDK_HOME` pointing to the NDK, and a running x86_64 emulator accessible through `adb`.
+- iOS: Xcode on Apple silicon with a booted iPhone simulator. Set `YUP_SIMULATOR` to its UDID if more than one is running.
+- WebAssembly: an activated Emscripten SDK with `emcmake` and Node.js.
 
 The platforms a version built on are shown on the website. When YUP has a new
 release, the latest version of every module is built against it again.

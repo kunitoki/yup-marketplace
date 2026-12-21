@@ -1,4 +1,4 @@
-# Checks a pull request: the entries it changes, then a build of each new version on the desktop
+# Checks a pull request: the entries it changes, then a build of each new version on the
 # platforms it supports, with the oldest and the newest release of YUP in its range.
 #
 # It runs with a read only token and no secret, since it builds the code of the modules. Nothing is
@@ -60,10 +60,7 @@ jobs:
                  "The sources are the commit `" + .source.commit + "` of " + .source.git
                end))' result.json >> "$GITHUB_STEP_SUMMARY"
 
-          # Each new version, on the platforms the runners have, with the releases of YUP it has to build with
-          jq -c '[.data.builds // [] | .[] | . as $build | $build.platforms[] | select(. == "mac" or . == "windows" or . == "linux") as $platform | $build.yup[]
-                  | { module: $build.module, version: $build.version, platform: $platform, yup: .,
-                      os: ({ mac: "macos-latest", windows: "windows-latest", linux: "ubuntu-latest" }[$platform]) }]' result.json > builds.json
+          jq -c -f tools/build_matrix.jq result.json > builds.json
           echo "builds=$(cat builds.json)" >> "$GITHUB_OUTPUT"
           exit "${status:-0}"
 
@@ -88,6 +85,7 @@ jobs:
         with:
           module: ${{ matrix.module }}
           version: ${{ matrix.version }}
+          platform: ${{ matrix.platform }}
           yup: ${{ matrix.yup }}
 
   # The one check the ruleset of the default branch asks for: the builds have names that change

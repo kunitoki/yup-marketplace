@@ -55,9 +55,9 @@ reviewed and how a version is yanked.
 
 | Workflow | Does |
 | --- | --- |
-| `Validate` | Checks the change with `yup registry validate`, then builds each new version on macOS, Windows and Linux, with the oldest and the newest release of YUP it supports. Read only, no secrets. Its summary tells the maintainer what to read, with a link to what changed in the sources. |
+| `Validate` | Checks the change with `yup registry validate`, then builds and tests each new version on the platforms it lists (macOS, Windows, Linux, Android, iOS and WebAssembly), with the oldest and the newest release of YUP it supports. Read only, no secrets. Its summary tells the maintainer what to read, with a link to what changed in the sources. |
 | `Deploy` | Builds the index from the default branch and publishes it on GitHub Pages. |
-| `Builds` | Every day, and when a version is published: builds the newest version of each module that has no result yet, on its desktop platforms, with the oldest and the newest release of YUP it supports. A new release of YUP is such a build. The results go to the branch `builds`, which is where the website takes the platforms it shows as built, and a build that fails opens an issue for the owners of the module. |
+| `Builds` | Every day, and when a version is published: builds and tests the newest version of each module on its declared platforms where a result is missing, with the oldest and the newest release of YUP it supports. A new release of YUP is such a build. The results go to the branch `builds`, which is where the website takes the platforms it shows as built, and a build that fails opens an issue for the owners of the module. |
 
 The version of the tool they use is the one of `.yup-version`, verified by its
 build attestation.
