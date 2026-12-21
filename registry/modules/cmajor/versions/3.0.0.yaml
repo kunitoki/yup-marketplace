@@ -1,0 +1,11 @@
+version: 3.0.0
+source:
+  hosted: true
+treeHash: sha256-8aa7baeceb52fdcfa7a5df68a636c7a507d1dcd0ab5195be175fd987cb5e9def
+license: ISC
+yup: ">=3.0.0, <5.0.0"
+dependencies:
+  yup_audio_processors:
+platforms: [mac, windows, linux, android, ios, wasm]
+cmake: cmake/cmajor.cmake
+example: example

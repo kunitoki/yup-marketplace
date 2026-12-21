@@ -83,8 +83,8 @@ module into a separate checkout and uses your GitHub account.
 ## Modules with CMake support
 
 A module can bring CMake functions with it, for what must happen when a project
-is built: generating code, compiling assets, building a tool. `yup_cmajor` and
-its `yup_add_cmajor_patch` are the model. The
+is built: generating code, compiling assets, building a tool. See
+[`cmajor`](hosted/cmajor) and its `cmajor_add_patch` function. The
 [specification](https://github.com/kunitoki/yup-cli/blob/main/docs/design/module-cmake.md)
 has the details. In short:
 

@@ -1,0 +1,17 @@
+manifest: 1
+
+module:
+  summary: Runs Cmajor patches as YUP audio processors using build-time C++ generation
+  categories: [dsp]
+  keywords: [cmajor, audio, plugin, synth]
+  platforms: [mac, windows, linux, android, ios, wasm]
+  homepage: https://cmajor.dev/
+  repository: https://github.com/kunitoki/yup-marketplace
+  cmake: cmake/cmajor.cmake
+  example: example
+
+yup:
+  version: ">=3.0.0, <5.0.0"
+
+dependencies:
+  yup_audio_processors:
