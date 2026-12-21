@@ -35,17 +35,12 @@ yup_bootstrap_dependencies()
 if (ANDROID)
     # Android standalone apps are shared libraries. Link the same runtime into
     # an executable so adb can run the module's ordinary main() without an APK.
-    yup_module_requires_gui (${YUP_PROJECT_MODULES} gui)
-    if (gui)
-        set (console OFF)
-    else()
-        set (console ON)
-    endif()
+    # Even headless modules can depend on yup_events, which needs SDL on Android.
     yup_standalone_app (
         TARGET_NAME ${YUP_PROJECT_NAME}_runtime
         TARGET_VERSION ${YUP_PROJECT_VERSION}
         TARGET_STATIC_LIBRARY ON
-        TARGET_CONSOLE ${console}
+        TARGET_CONSOLE OFF
         MODULES ${YUP_PROJECT_MODULES})
     add_executable (${YUP_PROJECT_NAME})
     target_link_libraries (${YUP_PROJECT_NAME} PRIVATE ${YUP_PROJECT_NAME}_runtime)
