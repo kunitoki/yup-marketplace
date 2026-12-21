@@ -1,0 +1,48 @@
+{
+  "module": "cmajor",
+  "version": "3.0.0",
+  "results": [
+    {
+      "platform": "mac",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-21",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156889027301"
+    },
+    {
+      "platform": "ios",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-21",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156889027355"
+    },
+    {
+      "platform": "windows",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-21",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156889027498"
+    },
+    {
+      "platform": "linux",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-21",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156889027256"
+    },
+    {
+      "platform": "android",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-21",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156889027286"
+    },
+    {
+      "platform": "wasm",
+      "yup": "3.0.0",
+      "ok": true,
+      "date": "2026-12-21",
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156889027396"
+    }
+  ]
+}
