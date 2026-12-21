@@ -96,7 +96,7 @@ def configure_command(platform, project):
         command += ["-G", "Ninja", f"-DCMAKE_TOOLCHAIN_FILE={project}/.yup/yup/cmake/toolchains/ios.cmake",
                     "-DPLATFORM=SIMULATORARM64", f"-DYUP_SIMULATOR={os.environ.get('YUP_SIMULATOR', 'booted')}"]
     elif platform == "wasm":
-        command = ["emcmake", *command, "-G", "Ninja"]
+        command = ["emcmake", *command, "-G", "Ninja", "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF"]
     return command
 
 
