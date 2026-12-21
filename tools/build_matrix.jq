@@ -9,6 +9,8 @@ def builds:
     | {module: $build.module, version: $build.version, platform: $platform, yup: .}
   end;
 
-{mac: "macos-latest", ios: "macos-latest", windows: "windows-latest",
- linux: "ubuntu-latest", android: "ubuntu-latest", wasm: "ubuntu-latest"} as $runners
+# The WebKitGTK 4.0 runtime from Jammy needs a compatible Ubuntu host.
+"ubuntu-24.04" as $ubuntu
+| {mac: "macos-latest", ios: "macos-latest", windows: "windows-latest",
+   linux: $ubuntu, android: $ubuntu, wasm: $ubuntu} as $runners
 | [.data.builds[]? | builds | . + {os: ($runners[.platform] // error("Unknown platform: " + .platform))}]
