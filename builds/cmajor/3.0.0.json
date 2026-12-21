@@ -14,35 +14,35 @@
       "yup": "3.0.0",
       "ok": true,
       "date": "2026-12-21",
-      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156930748847"
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50846936718/job/156933737105"
     },
     {
       "platform": "windows",
       "yup": "3.0.0",
       "ok": true,
       "date": "2026-12-21",
-      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156930749885"
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50846936718/job/156933737099"
     },
     {
       "platform": "linux",
       "yup": "3.0.0",
       "ok": true,
       "date": "2026-12-21",
-      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156930665071"
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50846936718/job/156933737164"
     },
     {
       "platform": "android",
       "yup": "3.0.0",
       "ok": true,
       "date": "2026-12-21",
-      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156930665580"
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50846936718/job/156933737064"
     },
     {
       "platform": "wasm",
       "yup": "3.0.0",
       "ok": true,
       "date": "2026-12-21",
-      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50834124628/job/156930666094"
+      "run": "https://github.com/kunitoki/yup-marketplace/actions/runs/50846936718/job/156933737047"
     }
   ]
 }
